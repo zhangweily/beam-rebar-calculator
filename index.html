@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="qSVDvA67cIGv6b4NfBmvlx">
+<head data-page-node-id="nzcpxVIiyjwdRd66ZKZXOn">
+<meta charset="UTF-8" data-page-node-id="lvjJCN8UKV7dy6fxSnnBvJ">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="5S28v59yMQQoMf34ds4UM8">
+<title>钢筋混凝土梁配筋率计算器 · GB 50010</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --line:#e5e8ee; --text:#1f2733; --muted:#6b7686;
+    --primary:#2f5cff; --primary-d:#1e46d6; --accent:#e03e3e; --ok:#0a8f5c; --warn:#d97706;
+    --shadow:0 1px 3px rgba(20,30,60,.06),0 6px 24px rgba(20,30,60,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  h1{font-size:24px;margin:0;font-weight:700}
+  .badge{font-size:12px;color:var(--muted);background:#eef1f6;padding:3px 10px;border-radius:20px;white-space:nowrap}
+  .sub{color:var(--muted);font-size:13px;margin:2px 0 22px}
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+  @media(max-width:960px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+  .card h2{font-size:16px;margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .card h2 .num{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;font-size:12px;align-items:center;justify-content:center}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .field label b{color:var(--text);font-weight:600}
+  .row{display:flex;gap:10px}
+  .row .field{flex:1}
+  input[type=number],select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;color:var(--text);transition:.15s}
+  input[type=number]:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,92,255,.12)}
+  .unit{font-size:12px;color:var(--muted);margin-left:4px}
+  .seg{display:flex;background:#eef1f6;border-radius:8px;padding:3px;gap:3px}
+  .seg button{flex:1;border:none;background:transparent;padding:7px;border-radius:6px;font-size:13px;cursor:pointer;color:var(--muted);transition:.15s}
+  .seg button.on{background:#fff;color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .loads{display:flex;flex-direction:column;gap:10px}
+  .load-item{display:grid;grid-template-columns:1fr 1fr 1fr 40px;gap:8px;align-items:end}
+  .load-item .field{margin:0}
+  .del{background:#fee2e2;border:none;color:var(--accent);border-radius:8px;height:38px;cursor:pointer;font-size:16px}
+  .del:hover{background:#fecaca}
+  .add-btn{width:100%;padding:10px;border:1.5px dashed var(--line);background:#fafbfd;border-radius:8px;color:var(--primary);font-size:13px;cursor:pointer;margin-top:4px}
+  .add-btn:hover{border-color:var(--primary);background:#f2f6ff}
+  .calc-btn{width:100%;padding:14px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;margin-top:18px;transition:.15s}
+  .calc-btn:hover{background:var(--primary-d)}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .tabs button{border:1px solid var(--line);background:#fff;padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;color:var(--muted)}
+  .tabs button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+  /* diagram */
+  .diagram{background:linear-gradient(180deg,#fbfcfe,#f4f6fa);border:1px solid var(--line);border-radius:10px;padding:14px 14px 10px;position:relative}
+  .diagram svg{display:block;width:100%}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .note{font-size:11px;color:var(--muted);text-align:center;margin-top:2px}
+  /* results */
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .res{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+  .res .v{font-size:22px;font-weight:700;color:var(--primary)}
+  .res .v.green{color:var(--ok)} .res .v.red{color:var(--accent)} .res .v.orange{color:var(--warn)}
+  .res .k{font-size:12px;color:var(--muted);margin-top:2px}
+  .bar-wrap{background:#eef1f6;border-radius:8px;height:16px;overflow:hidden;position:relative;margin:6px 0 4px}
+  .bar{height:100%;border-radius:8px;transition:width .5s ease}
+  .bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .rebar-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  .rebar-table th,.rebar-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+  .rebar-table th{color:var(--muted);font-weight:600;background:#f8fafc}
+  .rebar-table tr.selected{background:#eef4ff}
+  .rebar-table td:last-child,.rebar-table th:last-child{text-align:right}
+  .pill{display:inline-block;background:#e6f7ef;color:var(--ok);padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+  .pill.warn{background:#fef3e2;color:var(--warn)}
+  .pill.err{background:#fee2e2;color:var(--accent)}
+  .msg{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none}
+  .msg.show{display:block}
+  .msg.err{background:#fee2e2;color:#a02828;border:1px solid #f5c2c2}
+  .msg.warn{background:#fef3e2;color:#92400e;border:1px solid #fcd9a0}
+  .msg.ok{background:#e6f7ef;color:#065f46;border:1px solid #a7e8c9}
+  .formula{font-size:12px;color:var(--muted);background:#f8fafc;border-left:3px solid var(--primary);padding:8px 12px;border-radius:0 8px 8px 0;margin-top:10px;line-height:1.7}
+  .formula b{color:var(--text)}
+  details{margin-top:14px;font-size:12px;color:var(--muted)}
+  details summary{cursor:pointer;font-weight:600;color:var(--text)}
+</style>
+</head>
+<body data-page-node-id="5CAL3FXEdjACZFMzZ9IQnF">
+<div class="wrap" data-page-node-id="0sUEI8z1tQDiWs5d1Hwx96">
+  <header data-page-node-id="peiHFOYS2Iz45J4pBx0F12">
+    <h1 data-page-node-id="dkw3aeBOEaNKoujvxv7zTp">钢筋混凝土梁配筋率计算器</h1>
+    <span class="badge" data-page-node-id="LECD5kThhRgvi1FEQn4bkO">依据 GB 50010-2010</span>
+  </header>
+  <div class="sub" data-page-node-id="dzzqAeCNOt9RYRQ89TsoUZ">简支梁正截面受弯配筋计算 · 支持均布荷载与集中荷载 · 自动绘制弯矩图 / 剪力图</div>
+
+  <div class="grid" data-page-node-id="alr2nPBhgRb11am9yz51HD">
+    <!-- ============ 输入区 ============ -->
+    <div class="card" data-page-node-id="nMivfRKNYSQWvMyIUlj6VJ">
+      <h2 data-page-node-id="8tZge1lA6qCbtJY4nmeAGV"><span class="num" data-page-node-id="WPOZOIa9UBcyg1LP7knb1b">1</span>输入参数</h2>
+
+      <div class="field" data-page-node-id="UvLxvpFeFdj4aFDvDH41NM">
+        <label data-page-node-id="lnSh5B96QAr8j0jA1bBsYr"><b data-page-node-id="KzOadTz5vYigPpIBfEYtKG">截面尺寸</b>（矩形截面）</label>
+        <div class="row" data-page-node-id="LwSk9xyi7PnA4ZWIqKZqwX">
+          <div class="field" data-page-node-id="JNaRgMm36TbVtmyAeP5NQd"><label data-page-node-id="OFUzVVNdz6FGkas3HIdezs">宽度 b <span class="unit" data-page-node-id="HcegKQkm9EFGmu5Fhi8USz">(mm)</span></label><input type="number" id="b" value="250" min="100" data-page-node-id="I9wc7HqNaqghwOsXjRuuYW"></div>
+          <div class="field" data-page-node-id="f3CspH8IWTwsKRJXLtmZEj"><label data-page-node-id="AsUfST9BBTmLgTkPzZ00eS">高度 h <span class="unit" data-page-node-id="AISNU4GGGBHkJNNzUytpHC">(mm)</span></label><input type="number" id="h" value="500" min="100" data-page-node-id="QYxdr0HPl2dUNZci6Wxo7j"></div>
+        </div>
+      </div>
+
+      <div class="field" data-page-node-id="rSo5Ywy0AZTWz8xyh8EKej">
+        <label data-page-node-id="8sv3VgQCae5AigQndCATZx"><b data-page-node-id="diFwCVykIyP86qzvgH0aeU">梁跨度</b> L <span class="unit" data-page-node-id="HKse6HHiZ9dPZuvayFVHDT">(m)</span></label>
+        <input type="number" id="L" value="6" min="1" step="0.1" data-page-node-id="6EjEqocUCClTE5u0ILtKQo">
+      </div>
+
+      <div class="field" data-page-node-id="rkxGCAlrjrP0Co8RuUdR8o">
+        <label data-page-node-id="BgOCqWc0mewEY48s4StHrk"><b data-page-node-id="oyDEr3iwMSxPA2H6lj3uoX">荷载类型</b></label>
+        <div class="seg" id="loadTypeSeg" data-page-node-id="ia23fQjNN7Z5RHxvaR6KFS">
+          <button data-type="uniform" class="on" data-page-node-id="i4Ab7iN52gx2SWgBYoYb72">均布荷载</button>
+          <button data-type="point" data-page-node-id="broT5N0v3a2LHp1r0lch5l">集中荷载</button>
+          <button data-type="mixed" data-page-node-id="sCUZvUktQ5iFs8pEp5C0x9">混合荷载</button>
+        </div>
+      </div>
+
+      <!-- 均布荷载 -->
+      <div class="loads" id="uniformPanel" data-page-node-id="Cln5KYL1xpdy9FhZ7fYF5f">
+        <div class="field" data-page-node-id="xXs9eCsgnLiHEhbIu7vsYJ">
+          <label data-page-node-id="tB5ENywYvTHMWDBkAJFTKh">均布荷载标准值 q<sub data-page-node-id="btkvttJX5g08WQPzv9nNvw">k</sub> <span class="unit" data-page-node-id="u3WsEmwkC79G5d3zQelDgZ">(kN/m)</span></label>
+          <input type="number" id="q" value="25" min="0" step="0.5" data-page-node-id="xjp7kkcnuBF67oYp0kXNt9">
+        </div>
+      </div>
+
+      <!-- 集中荷载 -->
+      <div class="loads" id="pointPanel" style="display:none" data-page-node-id="06rGZrut2FCFEDjHfdjQPm">
+        <div class="load-item" data-page-node-id="EAMwav8WBVcwrRjKpdGIw6">
+          <div class="field" data-page-node-id="0xf4JlxJdqe5AzYvH01auH"><label data-page-node-id="06TUav9NDE1TBdYSpMoakc">荷载 P <span class="unit" data-page-node-id="4Bp2Na8sCzhHT2QkFXGFXm">(kN)</span></label><input type="number" class="P" value="100" min="0" data-page-node-id="fnljndwL5Fs4QbPGMNCjM6"></div>
+          <div class="field" data-page-node-id="FbnUF8rA2Js01UP9e2GmJF"><label data-page-node-id="8wWGQ7I19gd9fGYCUMMgri">作用位置 x <span class="unit" data-page-node-id="gEruCNfsBEKzHeY2uzkjvq">(m)</span></label><input type="number" class="Px" value="3" min="0" data-page-node-id="e1MN9dTAqBtntMQ2gACqCU"></div>
+          <div class="field" data-page-node-id="sIHi9zWlVkbYyztDj0S6So"><label data-page-node-id="ToIVT6lrauGR7Mft6hgdcP">分项系数 γ</label><input type="number" class="Pg" value="1.4" step="0.1" data-page-node-id="yfnumvFnqwKZYvBSyVXRJH"></div>
+          <button class="del" onclick="removeLoad(this)" data-page-node-id="XWuXvXVKNx7dzUIawR3d6C">×</button>
+        </div>
+        <button class="add-btn" onclick="addPointLoad()" data-page-node-id="UDN29xX1YHnVBiBad0RMCl">+ 添加集中荷载</button>
+      </div>
+
+      <!-- 混合荷载 -->
+      <div class="loads" id="mixedPanel" style="display:none" data-page-node-id="uZk4UyuDkRE5WClsbY7DtG">
+        <div class="field" style="margin-bottom:8px" data-page-node-id="3wgtVBp3O9HRMG7KDSARFs">
+          <label data-page-node-id="5hyjlQwrObGPCoZmbImbnq">均布荷载标准值 q<sub data-page-node-id="6cQay6VHOU8XOuu7nKtzV9">k</sub> <span class="unit" data-page-node-id="syV8PBKpfpOSuZYRNqsoyD">(kN/m)</span></label>
+          <input type="number" id="qMix" value="15" min="0" step="0.5" data-page-node-id="exzcfJaiUE5fgQduAPGIVp">
+        </div>
+        <div class="load-item" data-page-node-id="Hv0aUhV7N8DyXjO9pG5d75">
+          <div class="field" data-page-node-id="5I8PdxlFXjhf4TV0AfAzM2"><label data-page-node-id="uJz5JYwCjrqvJoGxBMkJVL">集中荷载 P <span class="unit" data-page-node-id="4gDuluDKpPrCoG4NBppCwI">(kN)</span></label><input type="number" class="P" value="80" min="0" data-page-node-id="odGUZyEYkOhkbwOfee5EEd"></div>
+          <div class="field" data-page-node-id="E8qRimEXILJdFfjILG4SiY"><label data-page-node-id="dJklGbobBOthsLoTts3lbn">作用位置 x <span class="unit" data-page-node-id="II0QU8TKC5QTNKcPjPwvZj">(m)</span></label><input type="number" class="Px" value="3" min="0" data-page-node-id="SSwlRSG3xqtXGfqmvlPGsf"></div>
+          <div class="field" data-page-node-id="EuQverUfwA1Hsnv41A4pSb"><label data-page-node-id="GxD5nzLFg8xlDtgjIQVJnF">分项系数 γ</label><input type="number" class="Pg" value="1.4" step="0.1" data-page-node-id="WoU05eWH7EDsDox7dHB9JY"></div>
+          <button class="del" onclick="removeLoad(this)" data-page-node-id="UtEbCuyhesaK7uEy30mD3i">×</button>
+        </div>
+        <button class="add-btn" onclick="addPointLoad()" data-page-node-id="tNME5RXALcyr728g1FBDoq">+ 添加集中荷载</button>
+      </div>
+
+      <div class="field" style="margin-top:16px" data-page-node-id="4Jo6wYpbYZz6mtgD4ctRc9">
+        <label data-page-node-id="Z1JNFv9Gzf7cpe8RQI6Nnf"><b data-page-node-id="fJPsTf8uUSOpAyBm2b1tLn">荷载分项系数</b></label>
+        <div class="row" data-page-node-id="baBXRYbzfLApIT1FRRz85B">
+          <div class="field" data-page-node-id="ZvX2vHR6QyjmVY9RtXT0g5"><label data-page-node-id="pcgySA8HkvGbIt5bk82flN">永久 γ<sub data-page-node-id="qiCE26dlcI1PI8Q7R9z4vw">G</sub></label><input type="number" id="gG" value="1.2" step="0.05" data-page-node-id="4P0Nb4X0yB9p3dazoUPYgT"></div>
+          <div class="field" data-page-node-id="o32dsThfsBQU8NJSRyanvG"><label data-page-node-id="tEl3frAZTDbLPvfdp8NscD">可变 γ<sub data-page-node-id="MlJ5z2Nhj2gZb2LYsPipOo">Q</sub></label><input type="number" id="gQ" value="1.4" step="0.05" data-page-node-id="m88ZeKXA1pmKh5zCFBDbKj"></div>
+        </div>
+      </div>
+
+      <div class="field" data-page-node-id="DP6WmEwDBiGhjO69BR5B62">
+        <label data-page-node-id="XyXCvfg5eER6iol1ERW7b4"><b data-page-node-id="Dcf7eZQIwlBKUZHL69FC9m">材料参数</b></label>
+        <div class="row" data-page-node-id="4k4rxB5OJIDBRpZLQ3bU5x">
+          <div class="field" data-page-node-id="parlEfl4u7Tu4WUPDvdlov"><label data-page-node-id="4VBdFlsPBTUH8f6bG4fJjW">混凝土等级</label>
+            <select id="concrete" data-page-node-id="C221CrMWHPxYtqTOFT94wE">
+              <option value="C20" data-page-node-id="2UGYjc8KAAw9NqGaZUDMZt">C20</option>
+              <option value="C25" data-page-node-id="T3UshqxkPN0NgcT0N1Eqsj">C25</option>
+              <option value="C30" selected data-page-node-id="UyKt28LLNEHnu0Z8uqCwYg">C30</option>
+              <option value="C35" data-page-node-id="cqcbSZTw0pKDsFZdLOjq74">C35</option>
+              <option value="C40" data-page-node-id="PpiIfMAGoiThUAJBOkfmaH">C40</option>
+              <option value="C45" data-page-node-id="9xccJegVdTF9JJnlysJ88I">C45</option>
+              <option value="C50" data-page-node-id="mdRnYMa9vnSljHwPsPWH9W">C50</option>
+            </select>
+          </div>
+          <div class="field" data-page-node-id="LUG5YuZzjKrq0kMdsBk6Z5"><label data-page-node-id="wM7fnQX40nuybClCQfvyex">钢筋等级</label>
+            <select id="steel" data-page-node-id="LqKiLCL4sPE50dBH2oUyF1">
+              <option value="HPB300" data-page-node-id="czdUUz3MTkC4c3MHDbEZyX">HPB300</option>
+              <option value="HRB400" selected data-page-node-id="F2o4Hla0fh1P9fLdioT01V">HRB400</option>
+              <option value="HRB500" data-page-node-id="ytm40AgqzJGppcRAG0mFGR">HRB500</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" data-page-node-id="ptCJcBjdLjJMIgUDkm4GMH">
+        <label data-page-node-id="AoTtRAHxrAxnhvyn4GENF4">纵筋合力点至受拉边缘距离 a<sub data-page-node-id="rjArprCLiwXdHkL6zESVQS">s</sub> <span class="unit" data-page-node-id="oQ2VoTgRHOc1xQXPWqltap">(mm)</span></label>
+        <input type="number" id="as" value="40" min="20" max="120" data-page-node-id="XnXzviqihEG9GiAzm2HjxD">
+      </div>
+
+      <button class="calc-btn" onclick="calculate()" data-page-node-id="82JStjB0Jloob5AW1Ji0Qn">计算配筋率与内力</button>
+
+      <div class="formula" id="formulaBox" data-page-node-id="s9CIkSnEXOZ8Fyvy0AtPD0">
+        <b data-page-node-id="itafOsK2PFbu0Ch6o0Quba">核心公式</b><br data-page-node-id="zDmg8O43iXnNgtXUCpxRZP">
+        弯矩：均布 M=qL²/8，集中(跨中) M=PL/4<br data-page-node-id="MY5C4Bkb7oAAATMBOlshBG">
+        受压区高度：ξ = 1−√(1−2αₛ)，αₛ = M/(α₁f꜀bh₀²)<br data-page-node-id="TAI4zrRVhUmFzRFd6ypxeI">
+        配筋面积：Aₛ = α₁f꜀bx / f_y　配筋率：ρ = Aₛ/(bh₀)
+      </div>
+    </div>
+
+    <!-- ============ 结果区 ============ -->
+    <div data-page-node-id="m55Ncq7gk3oDiHzeHc6wlf">
+      <div class="card" style="margin-bottom:20px" data-page-node-id="gknEWGRgeFzwChIPWaGlDc">
+        <h2 data-page-node-id="vD9znsvFpE48vHaCi62KSV"><span class="num" data-page-node-id="5uUNolQmRBaYzF8QlIv2Ey">2</span>弯矩图 / 剪力图</h2>
+        <div class="tabs" data-page-node-id="PJ7AikYB6OqzBVK3ySN0dn">
+          <button class="on" onclick="switchDiagram('M')" data-page-node-id="DMXi2UdDBOOvOd2OpbT3X9">弯矩图 M</button>
+          <button onclick="switchDiagram('V')" data-page-node-id="yEgq6BxAD5O18fIgU8I7nO">剪力图 V</button>
+        </div>
+        <div class="diagram" id="diagram" data-page-node-id="1hs9xhFCTxD8kdRUMF29DJ"></div>
+        <div class="legend" data-page-node-id="ApXlFkwFesQDIQBGbemVav">
+          <span data-page-node-id="QLF8q1FYs6YoV9AE408sGr"><span class="dot" style="background:#2f5cff" data-page-node-id="yKstDhmG6v7XF6uFD44kP8"></span>弯矩 M (kN·m)</span>
+          <span data-page-node-id="8WQEQt9DjQ8A1f1xHi9OOK"><span class="dot" style="background:#e03e3e" data-page-node-id="EeoV6xt5JyKq7xteXAPDfO"></span>剪力 V (kN)</span>
+        </div>
+        <div class="note" data-page-node-id="FTgMFTEZ2AorEMB1hHdyH8">绿色填充为跨中最大内力位置 · 悬停查看数值</div>
+      </div>
+
+      <div class="card" data-page-node-id="R7hOZPfxSW3aNCUA62aUDh">
+        <h2 data-page-node-id="4ZKJ5ajOmcbYMOY8hrcuQF"><span class="num" data-page-node-id="YsjxfsQJG4GFDWIrqv1bSn">3</span>配筋率计算结果</h2>
+        <div class="msg" id="msg" data-page-node-id="r4JAwbHsKNNJkEpRJXHvgu"></div>
+
+        <div class="results" data-page-node-id="CYA1lCzWnkEMvRu4YqfzUw">
+          <div class="res" data-page-node-id="yVCO1HhMRqxdrukCDlPDLR"><div class="v" id="rMmax" data-page-node-id="4x9FpyiGDgFBvA0IoUSFWH">—</div><div class="k" data-page-node-id="jaLicae32goM2lTCUzTVrX">最大弯矩 M<sub data-page-node-id="635V9qcH0phsb1idOq8n7z">max</sub> (kN·m)</div></div>
+          <div class="res" data-page-node-id="21rm1ciSQJDGSkSVaiHUYO"><div class="v" id="rVmax" data-page-node-id="2xgKGsVdiN7xAueicGA0a3">—</div><div class="k" data-page-node-id="fyeOSOUO4nBzHWrYVJEiSJ">最大剪力 V<sub data-page-node-id="PlTJO8hdpAryBefMw7aLIZ">max</sub> (kN)</div></div>
+          <div class="res" data-page-node-id="5x3GDoebL92TX2eNQp0fsd"><div class="v" id="rAs" data-page-node-id="SLDte7yaVQySpCTI8Ajg9T">—</div><div class="k" data-page-node-id="fbJe5mPKlBT7R5OAErhDfX">需配钢筋面积 A<sub data-page-node-id="MArMw8OT6Mc0eOn7Zcw8zI">s</sub> (mm²)</div></div>
+          <div class="res" data-page-node-id="Gv2GbAtF4X8GFXpBDrUmW5"><div class="v" id="rRho" data-page-node-id="FbmvzNaTuWyaKNnf83Zqya">—</div><div class="k" data-page-node-id="iiyLGDeO4RD3f84X3Ugt9p">配筋率 ρ (%)</div></div>
+          <div class="res" data-page-node-id="eGX0nF4ufwIHkW42DMdcYt"><div class="v" id="rXi" data-page-node-id="7LEUNJc7m9plBDh92NDzdm">—</div><div class="k" data-page-node-id="HUBaAWs2Ht36uSpsgASgfN">受压区高度 ξ</div></div>
+        </div>
+
+        <div class="bar-label" data-page-node-id="SwmJH0zSDWh8adtYRhnBHc"><span data-page-node-id="QrsaFbYKQfzQJHfx5QjFLe">配筋率（下限 ρ<sub data-page-node-id="n40rEKE6Whorl4sVdW7kwR">min</sub> → 上限 ρ<sub data-page-node-id="l0ZXRm5Y3GIN9tcmOB3QJA">max</sub>）</span><span id="rhoRange" data-page-node-id="tFL3m2zLdnCjeAbJ4Xj7Cs">—</span></div>
+        <div class="bar-wrap" data-page-node-id="wigsmEACLm44mfi6NQ2e28"><div class="bar" id="rhoBar" style="width:0;background:#2f5cff" data-page-node-id="0KgAcVf1Bq59zwO2ViCKRl"></div></div>
+
+        <div class="bar-label" style="margin-top:14px" data-page-node-id="D3ytQK9qYdEy6AXudfIzzx"><span data-page-node-id="10Hu0My3kXxUSj6Pb7Ul0f">受压区高度（界限 ξ<sub data-page-node-id="UFWrWyTQx0Nt8hPHMkb538">b</sub>）</span><span id="xiRange" data-page-node-id="CPsGCSqqagzKdNT3CEc69O">—</span></div>
+        <div class="bar-wrap" data-page-node-id="XENy7DVCM3BBEuYfv5GL5S"><div class="bar" id="xiBar" style="width:0;background:#0a8f5c" data-page-node-id="whsJEYhWA1NwjbLGeGy7SD"></div></div>
+
+        <h2 style="font-size:15px;margin-top:26px" data-page-node-id="5dMahl6c5GrJ0Xzrj4gLpm">推荐配筋方案（单排受拉钢筋）</h2>
+        <table class="rebar-table" id="rebarTable" data-page-node-id="kf7WB2V1GY9eOFD53YsUxK">
+          <thead data-page-node-id="HGxLLLJPcDDBclMQIMWzQ1"><tr data-page-node-id="AOUawaDXkDV9zZCqyBRmIt"><th data-page-node-id="TBxiZGZIAtoBTdWF8ruZsG">方案</th><th data-page-node-id="dKLJigZDb9M4BJKSrzUnbs">钢筋直径与根数</th><th data-page-node-id="GERlVRfQEyYVdBnDiGV5NW">实际面积 A<sub data-page-node-id="BYicoHu2cKDNLCvCioIXZh">s</sub> (mm²)</th><th data-page-node-id="N2NvLABr3OkCytihTPBsv3">配筋率 ρ</th><th data-page-node-id="9VLJ7PAVb2qGtYhGdClLPr">状态</th></tr></thead>
+          <tbody data-page-node-id="qZBUaZJNdefyYZatsRWE3D"></tbody>
+        </table>
+
+        <details data-page-node-id="PIcyNqBDJIhQbb3aoukwmL">
+          <summary data-page-node-id="7fqF7jZPEgtIMyZKA9G8SE">计算说明与验算项</summary>
+          <p style="margin:10px 0 4px" data-page-node-id="bwJRlHItzNk44ZeASws634">1. 荷载组合：S = γ<sub data-page-node-id="YRt243Oo7IoyHx3p3z2YWx">G</sub>·S<sub data-page-node-id="3pQ09dCrogP9GBkCxtnMgD">Gk</sub> + γ<sub data-page-node-id="5AQKwWjUY3lFqhOUu9kl3i">Q</sub>·S<sub data-page-node-id="gu5UIErbptbCcKo3tOHVQH">Qk</sub>（本工具对输入的荷载值直接乘以对应分项系数后叠加）。</p>
+          <p style="margin:4px 0" data-page-node-id="MjoRM2oJr62bpacYqhwW8V">2. 混凝土强度设计值 f<sub data-page-node-id="stVNzttQFF8EnqRy6Lt5vs">c</sub>、f<sub data-page-node-id="4UGafy6jjID7ekOxHgcnqg">t</sub> 与钢筋 f<sub data-page-node-id="2bN4A3SpoNDT0R3Mq3QoUh">y</sub> 取自 GB 50010-2010 表 4.1.4、4.2.3。</p>
+          <p style="margin:4px 0" data-page-node-id="Dq29Hrz9Nzb2KjHR5YVkWz">3. 验算项：ξ ≤ ξ<sub data-page-node-id="mpyYBBM9tADEcy3jhTY0Za">b</sub>（防止超筋）、ρ ≥ ρ<sub data-page-node-id="d6EicCjIwqABdDXqLbUWo8">min</sub> = max(0.2%, 0.45f<sub data-page-node-id="bms1roWZwr7XBatGOovCPk">t</sub>/f<sub data-page-node-id="Onb73f6CvetOwfVEoKzQEx">y</sub>)（防止少筋）。</p>
+          <p style="margin:4px 0" data-page-node-id="0CEXwsNE4n9K48UMNJqrK3">4. 本工具仅计算简支梁正截面受弯，斜截面受剪、挠度与裂缝宽度需另行验算。</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ 材料参数（GB 50010-2010）============
+const CONCRETE = {
+  C20:{fc:9.6,ft:1.10,Ec:2.55e4}, C25:{fc:11.9,ft:1.27,Ec:2.80e4},
+  C30:{fc:14.3,ft:1.43,Ec:3.00e4}, C35:{fc:16.7,ft:1.57,Ec:3.15e4},
+  C40:{fc:19.1,ft:1.71,Ec:3.25e4}, C45:{fc:21.1,ft:1.80,Ec:3.35e4},
+  C50:{fc:23.1,ft:1.89,Ec:3.45e4},
+};
+const STEEL = {
+  HPB300:{fy:270,fyDesign:270,Es:2.1e5}, HRB400:{fy:360,fyDesign:360,Es:2.0e5},
+  HRB500:{fy:435,fyDesign:435,Es:2.0e5},
+};
+// 常用钢筋直径及单根面积
+const BAR = [[10,78.5],[12,113.1],[14,153.9],[16,201.1],[18,254.5],[20,314.2],[22,380.1],[25,490.9],[28,615.8],[32,804.2]];
+
+let currentDiagram = 'M';
+
+// ============ UI 交互 ============
+document.getElementById('loadTypeSeg').addEventListener('click', e=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  document.querySelectorAll('#loadTypeSeg button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const t = btn.dataset.type;
+  document.getElementById('uniformPanel').style.display = t==='uniform'?'block':'none';
+  document.getElementById('pointPanel').style.display = t==='point'?'block':'none';
+  document.getElementById('mixedPanel').style.display = t==='mixed'?'block':'none';
+});
+
+function addPointLoad(){
+  const panel = ['uniformPanel','pointPanel','mixedPanel'].find(p=>getComputedStyle(document.getElementById(p)).display!=='none');
+  const host = document.getElementById(panel).querySelector('.add-btn');
+  const div = document.createElement('div');
+  div.className = 'load-item';
+  div.innerHTML = `
+    <div class="field"><label>荷载 P <span class="unit">(kN)</span></label><input type="number" class="P" value="50" min="0"></div>
+    <div class="field"><label>作用位置 x <span class="unit">(m)</span></label><input type="number" class="Px" value="1.5" min="0"></div>
+    <div class="field"><label>分项系数 γ</label><input type="number" class="Pg" value="1.4" step="0.1"></div>
+    <button class="del" onclick="removeLoad(this)">×</button>`;
+  host.parentNode.insertBefore(div, host);
+}
+function removeLoad(btn){ btn.closest('.load-item').remove(); }
+
+function switchDiagram(t){ currentDiagram=t; document.querySelectorAll('.tabs button').forEach((b,i)=>{b.classList.toggle('on',(t==='M'&&i===0)||(t==='V'&&i===1));}); if(lastResult) renderDiagram(lastResult); }
+
+// ============ 核心计算 ============
+let lastResult = null;
+
+function calculate(){
+  const msg = document.getElementById('msg'); msg.className='msg';
+  const b = +document.getElementById('b').value;
+  const h = +document.getElementById('h').value;
+  const L = +document.getElementById('L').value;
+  const as = +document.getElementById('as').value;
+  const gG = +document.getElementById('gG').value;
+  const gQ = +document.getElementById('gQ').value;
+  const concrete = CONCRETE[document.getElementById('concrete').value];
+  const steel = STEEL[document.getElementById('steel').value];
+
+  if(b<=0||h<=0||L<=0||as<0){ showMsg('请检查截面尺寸、跨度为正值。','err'); return; }
+  const h0 = h - as;
+  if(h0<=0){ showMsg('有效高度 h₀ = h − aₛ 必须为正，请减小 aₛ。','err'); return; }
+
+  // 读取荷载
+  const type = document.querySelector('#loadTypeSeg button.on').dataset.type;
+  let uniformLoad = 0;      // 设计值 kN/m
+  let pointLoads = [];      // {P:设计值kN, x:m}
+  const activePanel = type==='uniform'?'uniformPanel':type==='point'?'pointPanel':'mixedPanel';
+  if(type==='uniform'){
+    const qk = +document.getElementById('q').value;
+    uniformLoad = qk * gQ; // 可变荷载
+  } else if(type==='point'){
+    document.querySelectorAll('#pointPanel .load-item').forEach(item=>{
+      const P = +item.querySelector('.P').value, x = +item.querySelector('.Px').value, g = +item.querySelector('.Pg').value;
+      if(P>0) pointLoads.push({P:P*g, x});
+    });
+  } else {
+    const qk = +document.getElementById('qMix').value;
+    uniformLoad = qk * gQ;
+    document.querySelectorAll('#mixedPanel .load-item').forEach(item=>{
+      const P = +item.querySelector('.P').value, x = +item.querySelector('.Px').value, g = +item.querySelector('.Pg').value;
+      if(P>0) pointLoads.push({P:P*g, x});
+    });
+  }
+  if(uniformLoad===0 && pointLoads.length===0){ showMsg('请输入至少一个荷载值。','err'); return; }
+
+  // 支座反力
+  const RA = uniformLoad*L/2 + pointLoads.reduce((s,p)=>s+p.P*(L-p.x)/L, 0);
+  const RB = uniformLoad*L/2 + pointLoads.reduce((s,p)=>s+p.P*p.x/L, 0);
+
+  // 采样点（1001 个点）计算内力
+  const N = 1000, pts = [];
+  let Mmax = -Infinity, MmaxX = 0;
+  for(let i=0;i<=N;i++){
+    const x = L*i/N;
+    // 弯矩
+    let M = RA*x - uniformLoad*x*x/2;
+    for(const p of pointLoads){ if(x>=p.x) M -= p.P*(x-p.x); }
+    // 剪力
+    let V = RA - uniformLoad*x;
+    for(const p of pointLoads){ if(x>=p.x) V -= p.P; }
+    pts.push({x,M,V});
+    if(M>Mmax){ Mmax=M; MmaxX=x; }
+  }
+  const Vmax = Math.max(Math.abs(RA), Math.abs(RB), ...pts.map(p=>Math.abs(p.V)));
+
+  // ===== 正截面受弯配筋 =====
+  const alpha1 = concrete.fc<=0 ? 1.0 : (concrete.fc>50?0.94:1.0); // C50 及以下取 1.0
+  const beta1 = concrete.fc>50 ? 0.8 : 0.8; // C50 及以下 0.8
+  const M = Mmax*1e6; // N·mm
+  const alphaS = M/(alpha1*concrete.fc*b*h0*h0);
+  if(alphaS>=0.5){ showMsg('αₛ ≥ 0.5，截面尺寸不足，请增大截面高度或提高混凝土等级。','err'); return; }
+  const xi = 1 - Math.sqrt(1-2*alphaS);
+  const x = xi*h0;
+  const As = alpha1*concrete.fc*b*x/steel.fy; // mm²
+  const rho = As/(b*h0)*100; // %
+  const rhoMin = Math.max(0.2, 0.45*concrete.ft/steel.fy*100); // %
+  const xiB = beta1/(1+steel.fy/(steel.Es*0.0033));
+  const rhoMax = xiB*alpha1*concrete.fc/steel.fy*100;
+
+  // 配筋方案
+  const schemes = generateSchemes(As, b, h0, steel, rho, rhoMin, rhoMax);
+
+  lastResult = {b,h,L,h0,RA,RB,uniformLoad,pointLoads,pts,Mmax,MmaxX,Vmax,As,rho,rhoMin,rhoMax,xi,xiB,x,alphaS,concrete,steel,schemes};
+
+  // 展示数值
+  document.getElementById('rMmax').textContent = Mmax.toFixed(2);
+  document.getElementById('rVmax').textContent = Vmax.toFixed(2);
+  document.getElementById('rAs').textContent = As.toFixed(0);
+  document.getElementById('rRho').textContent = rho.toFixed(3);
+  document.getElementById('rXi').textContent = xi.toFixed(3);
+  document.getElementById('rRho').className = 'v ' + (rho>rhoMax?'red':rho<rhoMin?'orange':'green');
+  document.getElementById('rXi').className = 'v ' + (xi>xiB?'red':'green');
+
+  // 进度条
+  const rhoPct = Math.min(100, Math.max(0, (rho-rhoMin)/(rhoMax-rhoMin)*100));
+  const rhoBar = document.getElementById('rhoBar');
+  rhoBar.style.width = rhoPct+'%';
+  rhoBar.style.background = rho>rhoMax?'#e03e3e':rho<rhoMin?'#d97706':'#2f5cff';
+  document.getElementById('rhoRange').textContent = `${rhoMin.toFixed(2)}% ~ ${rhoMax.toFixed(2)}%`;
+  const xiPct = Math.min(100, xi/xiB*100);
+  const xiBar = document.getElementById('xiBar');
+  xiBar.style.width = xiPct+'%';
+  xiBar.style.background = xi>xiB?'#e03e3e':'#0a8f5c';
+  document.getElementById('xiRange').textContent = `界限 ξ_b = ${xiB.toFixed(3)}`;
+
+  // 配筋表
+  renderSchemes(schemes);
+
+  // 状态提示
+  let okMsg = `配筋率 ρ = ${rho.toFixed(3)}%，介于 ρ_min(${rhoMin.toFixed(2)}%) 与 ρ_max(${rhoMax.toFixed(2)}%) 之间，满足要求。`;
+  let cls='ok';
+  if(xi>xiB){ okMsg='警告：ξ > ξ_b，发生超筋破坏，属脆性破坏，必须增大截面高度或采用双筋截面！'; cls='err'; }
+  else if(rho<rhoMin){ okMsg='警告：ρ < ρ_min，属少筋破坏，需增大配筋面积。'; cls='warn'; }
+  showMsg(okMsg, cls);
+
+  renderDiagram(lastResult);
+}
+
+function generateSchemes(As, b, h0, steel, rho, rhoMin, rhoMax){
+  const results = [];
+  for(const [d,area] of BAR){
+    const n1 = Math.ceil(As/area), n2 = Math.floor(As/area)+1;
+    for(const n of [n1, n2]){
+      if(n<2) continue;
+      const AsReal = n*area;
+      const rhoReal = AsReal/(b*h0)*100;
+      const ok = rhoReal>=rhoMin && rhoReal<=rhoMax*1.05;
+      // 简单构造检查：净距（略）
+      results.push({desc:`${n}${d}`, d, n, AsReal, rhoReal, ok, reserve:(AsReal-As)/As*100});
+    }
+  }
+  // 去重并排序：优先满足且富余最小
+  const seen = new Set();
+  const unique = results.filter(r=>{ const k=r.d+'-'+r.n; if(seen.has(k))return false; seen.add(k); return true; });
+  unique.sort((a,b)=> (b.ok-a.ok) || (a.AsReal-b.AsReal));
+  return unique.slice(0, 10);
+}
+
+function renderSchemes(schemes){
+  const tb = document.querySelector('#rebarTable tbody');
+  tb.innerHTML='';
+  schemes.forEach((s,idx)=>{
+    const tr = document.createElement('tr');
+    if(idx===0) tr.classList.add('selected');
+    const status = s.ok
+      ? '<span class="pill">满足</span>'
+      : (s.rhoReal<2? '<span class="pill err">超筋/不满足</span>' : '<span class="pill warn">偏大</span>');
+    tr.innerHTML = `<td>方案 ${idx+1}</td><td>${s.n} 根 直径 ${s.d} mm</td><td>${s.AsReal.toFixed(0)}</td><td>${s.rhoReal.toFixed(3)}%</td><td>${status}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function showMsg(text, cls){ const m=document.getElementById('msg'); m.textContent=text; m.className='msg show '+cls; }
+
+// ============ 绘图 ============
+function renderDiagram(r){
+  const el = document.getElementById('diagram');
+  const W = 720, H = 300, padL=64, padR=24, padT=30, padB=40;
+  const iw = W-padL-padR, ih = H-padT-padB;
+  const scaleX = x => padL + x/r.L*iw;
+  const isM = currentDiagram==='M';
+  const maxVal = isM ? Math.max(r.Mmax,1) : Math.max(r.Vmax,1);
+  // 对称绘制：正负都画，剪力有正负
+  let minV = isM ? 0 : -maxVal;
+  const range = maxVal - minV;
+  const scaleY = v => padT + (maxVal-v)/range*ih;
+
+  let path='', fill='';
+  if(isM){
+    // 弯矩图：全部为正（简支梁下挠）——直接画曲线
+    const step = 2;
+    let d='';
+    for(let x=0;x<=r.L;x+=r.L/200){
+      const M = momentAt(r, x);
+      d += (x===0?'M':'L') + scaleX(x).toFixed(1)+','+scaleY(M).toFixed(1)+' ';
+    }
+    // 填充到基线
+    fill = d + 'L'+scaleX(r.L).toFixed(1)+','+scaleY(0).toFixed(1)+' L'+scaleX(0).toFixed(1)+','+scaleY(0).toFixed(1)+' Z';
+    path = d;
+  } else {
+    // 剪力图：分段线性，含正负
+    let d='';
+    const pts2 = [];
+    for(let x=0;x<=r.L;x+=r.L/400){ pts2.push([x, shearAt(r,x)]); }
+    d = pts2.map((p,i)=> (i===0?'M':'L')+scaleX(p[0]).toFixed(1)+','+scaleY(p[1]).toFixed(1)).join(' ');
+    path = d;
+    // 填充正负
+    let pos='M'+scaleX(0)+','+scaleY(0)+' ', neg='M'+scaleX(0)+','+scaleY(0)+' ';
+    for(const [x,v] of pts2){ if(v>=0) pos+='L'+scaleX(x).toFixed(1)+','+scaleY(v).toFixed(1)+' '; else neg+='L'+scaleX(x).toFixed(1)+','+scaleY(v).toFixed(1)+' '; }
+    pos += 'L'+scaleX(r.L)+','+scaleY(0)+' Z';
+    neg += 'L'+scaleX(r.L)+','+scaleY(0)+' Z';
+    fill = `<path d="${pos}" fill="rgba(224,62,62,.12)"/><path d="${neg}" fill="rgba(224,62,62,.12)"/>`;
+  }
+
+  const zeroY = scaleY(0);
+  // 网格线
+  let grid='';
+  for(let i=0;i<=4;i++){ const v=maxVal*i/4; const y=scaleY(v); grid+=`<line x1="${padL}" y1="${y}" x2="${padL+iw}" y2="${y}" stroke="#e5e8ee" stroke-width="1"/>`; }
+  for(let i=0;i<=10;i++){ const x=padL+iw*i/10; grid+=`<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT+ih}" stroke="#eef1f6" stroke-width="1"/>`; }
+
+  // 标注最大值
+  let ann='';
+  if(isM){
+    const mx = scaleX(r.MmaxX), my=scaleY(r.Mmax);
+    ann = `<line x1="${mx}" y1="${my}" x2="${mx}" y2="${zeroY}" stroke="#2f5cff" stroke-dasharray="4 4" stroke-width="1"/>
+      <circle cx="${mx}" cy="${my}" r="5" fill="#e03e3e" stroke="#fff" stroke-width="2"/>
+      <text x="${mx}" y="${my-10}" text-anchor="middle" font-size="12" fill="#e03e3e" font-weight="600">${r.Mmax.toFixed(1)}</text>`;
+  } else {
+    // 标注支座剪力
+    const yRA=scaleY(r.RA);
+    ann = `<circle cx="${scaleX(0)}" cy="${yRA}" r="4" fill="#e03e3e"/><text x="${scaleX(0)+6}" y="${yRA-6}" font-size="11" fill="#e03e3e">${r.RA.toFixed(1)}</text>
+      <circle cx="${scaleX(r.L)}" cy="${scaleY(-r.RB)}" r="4" fill="#e03e3e"/><text x="${scaleX(r.L)-14}" y="${scaleY(-r.RB)-6}" font-size="11" fill="#e03e3e">${(-r.RB).toFixed(1)}</text>`;
+  }
+
+  const lineColor = isM?'#2f5cff':'#e03e3e';
+  const svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    ${grid}
+    <line x1="${padL}" y1="${zeroY}" x2="${padL+iw}" y2="${zeroY}" stroke="#9aa4b2" stroke-width="1.2"/>
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+ih}" stroke="#9aa4b2" stroke-width="1.2"/>
+    ${isM?`<path d="${fill}" fill="rgba(47,92,255,.10)"/>`:fill}
+    <path d="${path}" fill="none" stroke="${lineColor}" stroke-width="2.2" stroke-linejoin="round"/>
+    ${ann}
+    <text x="${padL-10}" y="${padT+12}" text-anchor="end" font-size="11" fill="#6b7686">${maxVal.toFixed(1)}</text>
+    <text x="${padL-10}" y="${zeroY+4}" text-anchor="end" font-size="11" fill="#6b7686">0</text>
+    <text x="${padL+iw/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#6b7686">梁跨度 x (m)</text>
+    <text x="${padL}" y="${padT+ih+16}" font-size="11" fill="#6b7686">0</text>
+    <text x="${padL+iw}" y="${padT+ih+16}" text-anchor="end" font-size="11" fill="#6b7686">${r.L.toFixed(1)}</text>
+  </svg>`;
+  el.innerHTML = svg;
+}
+
+function momentAt(r,x){ let M=r.RA*x - r.uniformLoad*x*x/2; for(const p of r.pointLoads){ if(x>=p.x) M-=p.P*(x-p.x);} return M; }
+function shearAt(r,x){ let V=r.RA - r.uniformLoad*x; for(const p of r.pointLoads){ if(x>=p.x) V-=p.P;} return V; }
+
+// 初始绘制示例
+window.addEventListener('DOMContentLoaded', ()=>{
+  calculate();
+});
+</script>
+</body>
+</html>
